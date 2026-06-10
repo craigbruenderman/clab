@@ -1,0 +1,16 @@
+name: mtlab
+
+topology:
+  defaults:
+    kind: vr-ros
+    image: vrnetlab/mikrotik_routeros:7.21.4
+
+  nodes:
+    mtr1:
+    mtr2:
+    mtr3:
+
+  links:
+    - endpoints: ["mtr1:eth1", "mtr2:eth1"]
+    - endpoints: ["mtr2:eth2", "mtr3:eth2"]
+    - endpoints: ["mtr3:eth3", "mtr1:eth3"]

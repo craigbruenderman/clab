@@ -1,0 +1,32 @@
+name: ceos
+prefix: "" 
+topology:
+  kinds:
+    ceos:
+      image: ceos:4.36.0.1F
+      env:
+        CLAB_MGMT_VRF: MGMT
+
+  nodes:
+    ceos1:
+      kind: ceos 
+      suppress-startup-config: false
+    ceos2:
+      kind: ceos
+      suppress-startup-config: false
+    ztp-server:
+      kind: linux
+      image: alpine:latest
+      binds:
+        - ./ztp-data/:/var/www/ztp:rw
+        - ./dnsmasq.conf:/etc/dnsmasq.conf:ro
+      exec:
+        - apk add --no-cache dnsmasq python3 py3-pip openssh tcpdump
+        - ip addr add 192.168.100.1/24 dev eth1
+        - ip link set eth1 up
+        - dnsmasq
+    
+
+  links:
+    - endpoints: ["ceos1:eth1", "ceos2:eth1"]
+    - endpoints: ["ceos1:eth5", "ztp-server:eth1"]
